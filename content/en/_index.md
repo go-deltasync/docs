@@ -17,6 +17,6 @@ binary **and** an importable Go package, and is held to 100 % test coverage.
 | [zchunk]({{< relref "zchunk/_index.md" >}}) | content-defined chunked container + HTTP-Range delta | zchunk (Fedora/DNF) |
 | [vcdiff]({{< relref "vcdiff/_index.md" >}}) | VCDIFF (RFC 3284) delta encode/decode | xdelta3 |
 | [bita]({{< relref "bita/_index.md" >}}) | differential file sync over HTTP (`.cba` archives) | oll3/bita |
-| [seqdiff]({{< relref "seqdiff/_index.md" >}}) | edit scripts (Myers, patience, weighted alignment) for any sequence | GNU diff |
+| [seqdiff]({{< relref "seqdiff/_index.md" >}}) | edit scripts (Myers, patience, weighted alignment) for any sequence | none: a library, checked against a dynamic-programming oracle |
 
 Source for every tool lives at [github.com/go-deltasync](https://github.com/go-deltasync).

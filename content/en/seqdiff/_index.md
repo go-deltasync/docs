@@ -44,7 +44,9 @@ a glyph match with a tolerance works.
 and is never degraded. A pair above it returns `ErrLimit`, or with
 `Options.Degrade` replaces the unresolved range by delete-then-insert (valid,
 not minimal, `Exact == false`). `Options.MaxCells` caps the work of `Align`.
-Lengths beyond 2^31-8 give `ErrTooLarge`, so nothing wraps on a 32-bit `int`;
+A combined length `len(a)+len(b)` beyond 2^31-8 gives `ErrTooLarge`, and so
+does `Align` when either length alone is beyond 2^30-8, so nothing wraps on a
+32-bit `int`;
 CI runs the suite with `GOARCH=386` to witness it.
 
 ## How it is checked {#how-it-is-checked}
@@ -58,11 +60,23 @@ tested (every deleted guard makes a test fail).
 
 ## Speed {#speed}
 
-Measured on one core against GNU `diff --minimal` on line diffs, `Myers` is
-faster on small edits and 1.4x-3.4x slower on larger ones; closing that gap is
-tracked in the repository's issue tracker. It is 1.6x-25x faster than
-`hexops/gotextdiff`. The table and method are in the repository's
-`bench/RESULTS.txt`.
+GNU `diff` is a benchmark reference only: seqdiff reads and writes no diff or
+patch format. Measured on one core (median of 5, milliseconds, GNU timed as a
+whole process) on line diffs, `Myers` is slower than GNU `diff --minimal` on
+four cases of five:
+
+| case | Myers | GNU `--minimal` | Myers / GNU |
+|---|---|---|---|
+| server.go, 2 % edits | 0.62 | 1.45 | 0.43 |
+| server.go, 20 % edits | 6.88 | 3.66 | 1.88 |
+| rewriteAMD64.go, 1 % edits | 29.2 | 20.8 | 1.40 |
+| random, 5k lines over 4 distinct | 113.6 | 35.6 | 3.19 |
+| unrelated, 3k + 3k | 74.2 | 22.2 | 3.35 |
+
+Closing that gap is tracked in
+[seqdiff#2](https://github.com/go-deltasync/seqdiff/issues/2). `Myers` is
+1.6x-25x faster than `hexops/gotextdiff`. The method and raw numbers are in the
+repository's `bench/RESULTS.txt`.
 
 ## Where it comes from {#where-it-comes-from}
 
