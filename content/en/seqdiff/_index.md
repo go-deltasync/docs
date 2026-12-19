@@ -34,6 +34,7 @@ a glyph match with a tolerance works.
 | Function | Algorithm | Result |
 | --- | --- | --- |
 | `Myers` | Myers 1986 O(ND), linear-space middle snake | minimal insert/delete script |
+| `MyersKeyed` | `Myers` over int32 key classes, after dropping elements with no counterpart | same minimal script as `Myers`; needs a comparable key (exact equality) |
 | `Patience` | unique-key anchors, Myers between anchors | fast on long sequences; `Script.Exact` says whether it is minimal |
 | `Align` | Needleman-Wunsch 1970 costs, Hirschberg 1975 linear space | minimal-cost global alignment with caller costs for substitution, insertion, deletion |
 | `Verify`, `Apply` | | check a script against its inputs; replay it |
@@ -63,18 +64,25 @@ tested (every deleted guard makes a test fail).
 GNU `diff` is a benchmark reference only: seqdiff reads and writes no diff or
 patch format. Measured on one core (median of 5, milliseconds, GNU timed as a
 whole process) on line diffs, `Myers` is slower than GNU `diff --minimal` on
-four cases of five:
+four cases of five. `MyersKeyed` (a key function instead of an equality
+function: keys are interned to int32 and elements with no counterpart in the
+other side are dropped before the search, which keeps the script minimal)
+is slower on two:
 
-| case | Myers | GNU `--minimal` | Myers / GNU |
-|---|---|---|---|
-| server.go, 2 % edits | 0.62 | 1.45 | 0.43 |
-| server.go, 20 % edits | 6.88 | 3.66 | 1.88 |
-| rewriteAMD64.go, 1 % edits | 29.2 | 20.8 | 1.40 |
-| random, 5k lines over 4 distinct | 113.6 | 35.6 | 3.19 |
-| unrelated, 3k + 3k | 74.2 | 22.2 | 3.35 |
+| case | Myers | MyersKeyed | GNU `--minimal` | Myers / GNU | MyersKeyed / GNU |
+|---|---|---|---|---|---|
+| server.go, 2 % edits | 0.58 | 1.18 | 1.45 | 0.40 | 0.81 |
+| server.go, 20 % edits | 7.95 | 1.35 | 3.63 | 2.19 | 0.37 |
+| rewriteAMD64.go, 1 % edits | 29.4 | 23.6 | 21.3 | 1.38 | 1.11 |
+| random, 5k lines over 4 distinct | 117.4 | 83.1 | 35.4 | 3.32 | 2.35 |
+| unrelated, 3k + 3k | 74.2 | 0.93 | 22.3 | 3.33 | 0.04 |
 
-Closing that gap is tracked in
-[seqdiff#2](https://github.com/go-deltasync/seqdiff/issues/2). `Myers` is
+`Myers` stays faster when the inputs barely differ (interning costs about
+0.6 ms on 4k lines). GNU applies no discard and no heuristic under
+`--minimal` (diffutils 3.10, `src/analyze.c:235`, `lib/diffseq.h:283`), so the
+remaining gap on the last two rows is a constant factor of the same exact
+algorithm, not a minimality trade. Closing it is tracked in
+[seqdiff#2](https://github.com/go-deltasync/seqdiff/issues/2). Both are
 1.6x-25x faster than `hexops/gotextdiff`. The method and raw numbers are in the
 repository's `bench/RESULTS.txt`.
 
