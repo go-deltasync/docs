@@ -62,8 +62,8 @@ tested (every deleted guard makes a test fail).
 ## Speed {#speed}
 
 GNU `diff` is a benchmark reference only: seqdiff reads and writes no diff or
-patch format. Measured on one core (median of 5, milliseconds, GNU timed as a
-whole process) on line diffs, `Myers` is slower than GNU `diff --minimal` on
+patch format. Measured on one core (milliseconds; medians of 3 rounds for `Myers` and `MyersKeyed`, of 5
+for GNU; GNU timed as a whole process) on line diffs, `Myers` is slower than GNU `diff --minimal` on
 four cases of five. `MyersKeyed` (a key function instead of an equality
 function: keys are interned to int32 and elements with no counterpart in the
 other side are dropped before the search, which keeps the script minimal)
@@ -80,10 +80,10 @@ is slower on two:
 `Myers` stays faster when the inputs barely differ (interning costs about
 0.6 ms on 4k lines). GNU applies no discard and no heuristic under
 `--minimal` (diffutils 3.10, `src/analyze.c:235`, `lib/diffseq.h:283`), so the
-remaining gap on the last two rows is a constant factor of the same exact
+remaining gap on the rewriteAMD64.go and random-4-symbol rows is a constant factor of the same exact
 algorithm, not a minimality trade. Closing it is tracked in
 [seqdiff#2](https://github.com/go-deltasync/seqdiff/issues/2). Both are
-1.6x-25x faster than `hexops/gotextdiff`. The method and raw numbers are in the
+faster than `hexops/gotextdiff` (`Myers` 1.5x-25x, `MyersKeyed` 2.2x-170x). The method and raw numbers are in the
 repository's `bench/RESULTS.txt`.
 
 ## Where it comes from {#where-it-comes-from}
